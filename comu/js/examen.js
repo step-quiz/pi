@@ -49,13 +49,16 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
-  /* The preview: the data of each exercise, as plain tables. The first row is the solved one. */
+  /* The preview: what each exercise carries, as plain text and tables. It is recorded by the engine
+     (comu/examens/nucli.js, PREVIS): tables {cap, files} (the first row is the solved one) and lines {text}. */
+  const bloc = b => b.cap
+    ? '<div class="w-ex-taula"><table><thead><tr>' + b.cap.map(c => "<th>" + PI.esc(c === "…" ? "" : c) + "</th>").join("") + "</tr></thead><tbody>" +
+      b.files.map(f => '<tr class="' + (f[0].resolt ? "w-ex-resolt" : "") + '">' + f.map(c => "<td>" + PI.esc(c.text) + "</td>").join("") + "</tr>").join("") +
+      "</tbody></table></div>"
+    : '<p class="w-ex-linia">' + PI.esc(b.text) + "</p>";
   function previsio(p) {
     return p.map(e => '<section class="w-ex-ex"><h3><span class="w-pas">' + e.n + "</span>" + PI.esc(e.consigna) + "</h3>" +
-      (e.context ? '<p class="w-nom">' + PI.esc(e.context) + "</p>" : "") +
-      '<div class="w-ex-taula"><table><thead><tr>' + e.cap.map(c => "<th>" + PI.esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
-      e.files.map(f => '<tr class="' + (f[0].resolt ? "w-ex-resolt" : "") + '">' + f.map(c => "<td>" + PI.esc(c.text) + "</td>").join("") + "</tr>").join("") +
-      "</tbody></table></div></section>").join("");
+      (e.context ? '<p class="w-nom">' + PI.esc(e.context) + "</p>" : "") + e.blocs.map(bloc).join("") + "</section>").join("");
   }
 
   function muntaPagina(curs, u) {
@@ -129,7 +132,7 @@
     async function fabrica() {
       const ll = llavor();
       const c = ud.contingut(ll);
-      return nucli.fabrica({ unitat: n, alumnat: c.alumnat, solucionari: c.solucionari, privat: dades() });
+      return nucli.fabrica({ unitat: n, alumnat: c.alumnat, solucionari: c.solucionari, privat: dades(), ...ud.opcions });
     }
     async function baixaTot(que) {
       if (ocupat) return;

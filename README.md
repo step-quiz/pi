@@ -105,19 +105,19 @@ o per tornar a fer un examen que ja existeix.
 
 ### Generar un examen des del web: una llavor, un examen (24/11/2026)
 
-A la pàgina de la unitat hi ha la targeta **Examen** → «Genera un examen» (`4eso/examen.html?u=3`, de
-moment només la UD3). Cal escriure una **llavor** (un nombre o una paraula): la mateixa llavor dona
+A la pàgina de cada unitat hi ha la targeta **Examen** → «Genera un examen» (`4eso/examen.html?u=3`,
+`1eso/examen.html?u=5`…; les UD1 a UD7 dels dos cursos. La UD8 (`4eso/u8/`) no en té, per decisió del docent). Cal escriure una **llavor** (un nombre o una paraula): la mateixa llavor dona
 sempre el mateix examen, i una altra llavor en dona un de diferent (mateixos tipus d'exercici, xifres
 diferents). La pàgina ensenya què porta l'examen i baixa els dos DOCX, l'examen i el solucionari, un per
 un o junts en un ZIP. Es fa al navegador: no hi ha servidor, i res no surt de l'ordinador. Els camps
 opcionals «Curs o grup» i «Adaptació» només es recorden en aquest navegador (no es pugen enlloc: el
 repositori és públic). «Examen original» (llavor buida) dona l'examen validat del 30/9/2026; amb llavor,
-les xifres les tria el programa (les divisions són exactes, a 6c guanya el format petit…) i **cap
+les xifres (i els gràfics de la UD6 i la UD7) les tria el programa, que en comprova els invariants, i **cap
 persona no les ha revisades**: cal llegir el solucionari abans d'imprimir.
 
 El motor és el mateix que al Codespace (`comu/examens/nucli.js`, que ara va als dos llocs); al
 navegador fa servir `docx` i `JSZip` de `comu/vendor/`. Una unitat nova hi surt amb el seu
-`4eso/generadors/examens/udN.js` (a l'estil del nou `ud3.js`: dades → exercicis → solucionari) i
+`CURS/generadors/examens/udN.js` (amb el patró `X.unitat`: dades fixes → dades amb llavor → exercicis → solucionari) i
 `examen: true` a `dades/unitats.js`. Al Codespace, `LLAVOR=1234 node 4eso/generadors/examens/ud3.js` fa el
 mateix examen que la pàgina amb la llavor 1234.
 

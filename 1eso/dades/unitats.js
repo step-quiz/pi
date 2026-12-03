@@ -35,6 +35,9 @@
                   l'ordre en què surten: eines.html?u=N només ensenya aquestes, i amb una sola
                   no hi ha pestanyes. Les Taules (0) només hi són on cal (unitat 1), des del
                   6/11/2026: menys llocs on clicar. eines/comprova.py mira que existeixin
+     examen       true si la unitat té generador d'examen en DOCX: generadors/examens/udN.js, que
+                  fa servir la pàgina examen.html?u=N (una llavor, un examen). Surt com a «Examen»
+                  a la pàgina de la unitat. Les set unitats en tenen
 
    Camps d'una targeta de consulta (el mateix model a tots els cursos):
      nom          el fitxer, targetes/NOM.html, i el PDF, pdf/targeta-NOM.pdf
@@ -62,7 +65,8 @@ window.UNITATS = [
     ],
     repas: { fitxa: "u1/repas.html", titol: "Repàs de la unitat i «Què he après?»", estat: "revisada", minim: [4, 5] },
     quadern: "u1/quadern.html",
-    tasques: [1, 2, 3, 4, 0]
+    tasques: [1, 2, 3, 4, 0],
+    examen: true
   },
   {
     num: 2,
@@ -85,7 +89,8 @@ window.UNITATS = [
     ],
     repas: { fitxa: "u2/repas.html", titol: "Repàs de la unitat i «Què he après?»", estat: "revisada", minim: [4, 5] },
     quadern: "u2/quadern.html",
-    tasques: [5, 6, 7, 8]
+    tasques: [5, 6, 7, 8],
+    examen: true
   },
   {
     num: 3,
@@ -112,7 +117,8 @@ window.UNITATS = [
     ],
     repas: { fitxa: "u3/repas.html", titol: "Repàs de la unitat i «Què he après?»", estat: "revisada", minim: [3, 4] },
     quadern: "u3/quadern.html",
-    tasques: [9, 10, 11, 12, 13]
+    tasques: [9, 10, 11, 12, 13],
+    examen: true
   },
   {
     num: 4,
@@ -138,7 +144,8 @@ window.UNITATS = [
         trencada: "Ex. 3 · l'ou de kiwi fa el doble, però el kiwi no és el doble de gran" }
     ],
     repas: { fitxa: "u4/repas.html", titol: "Repàs de la unitat", estat: "revisada", minim: [2, 3] },
-    tasques: [14, 15, 16, 17]
+    tasques: [14, 15, 16, 17],
+    examen: true
   },
   {
     num: 5,
@@ -164,7 +171,8 @@ window.UNITATS = [
         trencada: "Ex. 3 · en Joel diu que l'arrel és la meitat (√16 = 8)" }
     ],
     repas: { fitxa: "u5/repas.html", titol: "Repàs de la unitat", estat: "revisada", minim: [3, 4] },
-    tasques: [2, 18, 19, 20, 21]
+    tasques: [2, 18, 19, 20, 21],
+    examen: true
   },
   {
     num: 6,
@@ -190,7 +198,8 @@ window.UNITATS = [
         trencada: "Ex. 3 · la Nerea calcula la vora amb el radi" }
     ],
     repas: { fitxa: "u6/repas.html", titol: "Repàs de la unitat", estat: "revisada", minim: [2, 3] },
-    tasques: [22, 23, 24, 25, 13]
+    tasques: [22, 23, 24, 25, 13],
+    examen: true
   },
   {
     num: 7,
@@ -212,7 +221,8 @@ window.UNITATS = [
         trencada: "Ex. 3 · en Martí: l'eix no comença a zero" }
     ],
     repas: { fitxa: "u7/repas.html", titol: "Repàs i el meu curs", estat: "revisada", minim: [2, 3, 4] },
-    tasques: [26, 27, 28]
+    tasques: [26, 27, 28],
+    examen: true
   }
 ];
 

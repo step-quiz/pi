@@ -46,26 +46,6 @@ const esc = e => "1 : " + miler(e);
 const LET = ["a) resolt", "b)", "c)", "d)"];
 const L4 = ["b)", "c)", "d)"];
 
-/* ------------------------------------------------------------ la llavor -- */
-/* Un generador de nombres que només depèn de la llavor (xmur3 + mulberry32): la mateixa llavor,
-   al navegador o a Node, dona la mateixa seqüència. */
-function rng(llavor) {
-  const s = String(llavor);
-  let h = 1779033703 ^ s.length;
-  for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
-  let a = 0;
-  const seg = () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return (h ^= h >>> 16) >>> 0; };
-  a = seg();
-  const next = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const r = {
-    int: (a_, b_) => a_ + Math.floor(next() * (b_ - a_ + 1)),
-    tria: llista => llista[Math.floor(next() * llista.length)],
-    mescla: llista => { const v = llista.slice(); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; },
-  };
-  r.mostra = (llista, n) => r.mescla(llista).slice(0, n);
-  return r;
-}
-
 /* --------------------------------------------------------- les ofertes -- */
 const de = q => (/^1(\D|$)/.test(f(q)) || f(q) === "11" ? "d'" : "de ") + f(q);       // «d'1 L», «de 6 L»
 const preu = c => e2(c / 100);                                                    // cèntims → «0,90 €»
@@ -124,9 +104,8 @@ const POOL = {
 };
 
 /* Les xifres d'una llavor. Cada bloc té els seus invariants, comprovats a cal(). */
-function dadesAleatories(llavor) {
-  const r = rng(llavor);
-  const D = { llavor, nous: false };
+function dadesAleatories(r) {
+  const D = { nous: false };
 
   // 1. quant val 1 cm: quatre escales diferents, l'apartat resolt és fàcil
   const a1 = r.tria(POOL.facils);
@@ -248,13 +227,6 @@ function alumnatDe(EX) {
   ]));
 }
 
-/** La previsió de la pàgina: només text (cel·les en text pla, «…» per a les caselles buides). */
-function previsio(EX) {
-  const t = c => (c && typeof c === "object" ? c.text : c) || "";
-  return EX.map(e => ({ n: e.n, consigna: e.consigna, context: e.context || "", cap: e.cap,
-    files: e.files.map((fila, r) => fila.map(c => ({ text: t(c).replace(/ /g, " ") || "…", resolt: r === 0 })) ) }));
-}
-
 /* ---------------------------------------------------------- solucionari -- */
 const solucionariDe = D => privat => {
   const R = D.recepta, per1 = R.total / R.n, ll = D.llavor;
@@ -324,24 +296,6 @@ const solucionariDe = D => privat => {
 };
 
 /* ------------------------------------------------------------------ API -- */
-/** Tot el que cal per a una llavor: la llista d'exercicis, el DOCX de l'alumnat, el solucionari i la previsió.
-    Sense llavor (null, undefined o ""), l'examen original. */
-function contingut(llavor) {
-  X.reinicia();
-  const sense = llavor === null || llavor === undefined || String(llavor).trim() === "";
-  const D = sense ? dadesFixes() : dadesAleatories(String(llavor).trim());
-  const EX = exercicis(D);
-  return { unitat: 3, llavor: D.llavor, dades: D, exercicis: EX, alumnat: alumnatDe(EX), solucionari: solucionariDe(D), previsio: previsio(EX) };
-}
-
-const API = { unitat: 3, contingut };
-if (EN_NODE) {
-  module.exports = API;
-  if (require.main === module) {
-    const c = contingut(process.env.LLAVOR);
-    X.genera({ unitat: 3, alumnat: c.alumnat, solucionari: c.solucionari }).catch(e => { console.error(e.message); process.exit(1); });
-  }
-} else {
-  (window.ExamensUnitat = window.ExamensUnitat || {})[3] = API;
-}
+X.unitat({ unitat: 3, modul: EN_NODE ? module : null, dadesFixes, dadesAleatories,
+  construeix: D => ({ alumnat: alumnatDe(exercicis(D)), solucionari: solucionariDe(D) }) });
 })();

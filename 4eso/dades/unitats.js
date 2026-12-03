@@ -35,7 +35,8 @@
      llibre     unitat corresponent del llibre digital
      examen     true si la unitat té generador d'examen en DOCX: generadors/examens/udN.js, que
                 fa servir la pàgina examen.html?u=N (una llavor, un examen). Surt com a «Examen» a
-                la pàgina de la unitat. Només la UD3 (de moment)
+                la pàgina de la unitat. Totes les unitats de la UD1 a la UD7 (la UD8, mesura indirecta,
+                no en té: és una decisió, no una mancança)
    ========================================================================== */
 
 window.UNITATS = [
@@ -47,7 +48,7 @@ window.UNITATS = [
     objectiu: "Situar nombres a la recta i decidir quants decimals calen a cada situació.",
     material: "una cinta mètrica i un objecte llarg per mesurar",
     trencada: "Ex. 3 · arrodonir no és tallar: 2,64 es converteix en 2,65",
-    moduls: ["recta"], tasques: [1, 0], llibre: "llibre · unitat 1"
+    moduls: ["recta"], tasques: [1, 0], llibre: "llibre · unitat 1", examen: true
   },
   {
     num: 2, titol: "Percentatges i matemàtica financera", fitxes: [{ fitxa: "u2/fitxa.html", titol: "Què queda quan rebaixen?" }],
@@ -57,7 +58,7 @@ window.UNITATS = [
     objectiu: "Comparar dues maneres de pagar amb el factor multiplicador i decidir.",
     material: "monedes i bitllets de joguina",
     trencada: "Ex. 5c · el portàtil surt més barat a terminis, no al comptat",
-    moduls: ["doble", "factor", "calc"], tasques: [2, 3, 0], llibre: "llibre · unitat 2"
+    moduls: ["doble", "factor", "calc"], tasques: [2, 3, 0], llibre: "llibre · unitat 2", examen: true
   },
   {
     num: 3, titol: "Proporcionalitat i escales", fitxes: [{ fitxa: "u3/fitxa.html", titol: "El doble o la meitat?" }],
@@ -77,7 +78,7 @@ window.UNITATS = [
     objectiu: "Comprovar solucions i decidir quina té sentit. No s'aïlla la incògnita.",
     material: "una bossa opaca i fitxes iguals",
     trencada: "Ex. 5d · al congelador la solució bona és −3, no 3",
-    moduls: ["equacio"], tasques: [6, 0], llibre: "llibre · unitat 5"
+    moduls: ["equacio"], tasques: [6, 0], llibre: "llibre · unitat 5", examen: true
   },
   {
     num: 5, titol: "La paràbola", fitxes: [{ fitxa: "u5/fitxa.html", titol: "On és el punt més alt?" }],
@@ -86,7 +87,7 @@ window.UNITATS = [
     objectiu: "Llegir vèrtex, talls i eix, i dir què volen dir en el fenomen.",
     material: "una pilota i espai per llançar-la",
     trencada: "Ex. 2 · el vèrtex és un mínim i no hi ha cap punt de tall",
-    moduls: ["parabola"], tasques: [5], llibre: "llibre · unitat 6"
+    moduls: ["parabola"], tasques: [5], llibre: "llibre · unitat 6", examen: true
   },
   {
     num: 6, titol: "Estadística amb dades reals", fitxes: [{ fitxa: "u6/fitxa.html", titol: "La mitjana no ho explica tot" }],
@@ -95,7 +96,7 @@ window.UNITATS = [
     objectiu: "Fer taula i gràfic amb el full de càlcul i dir si les dades estan escampades.",
     material: "fitxes o taps per fer munts",
     trencada: "Ex. 6 · el gràfic que comença a 90 i no a 0",
-    moduls: ["mitjana"], tasques: [8, 0], llibre: "llibre · unitat 8"
+    moduls: ["mitjana"], tasques: [8, 0], llibre: "llibre · unitat 8", examen: true
   },
   {
     num: 7, titol: "Atzar i decisions", fitxes: [{ fitxa: "u7/fitxa.html", titol: "Em convé jugar?" }],
@@ -104,7 +105,7 @@ window.UNITATS = [
     objectiu: "Comptar amb arbre, calcular amb Laplace i entendre per què la casa guanya.",
     material: "un dau i una moneda",
     trencada: "Ex. 4c · una cara i una creu val el doble que dues cares",
-    moduls: ["doble", "atzar"], tasques: [2, 9, 0], llibre: "llibre · unitat 9"
+    moduls: ["doble", "atzar"], tasques: [2, 9, 0], llibre: "llibre · unitat 9", examen: true
   },
   {
     /* U8 · afegida després de les 7 SA de la programació: adapta la UD4 del llibre (activitats 4.1–4.4).

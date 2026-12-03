@@ -177,7 +177,8 @@ function svgRecta({ de = 0, fins = 6, marca = null, etiqueta = "" } = {}) {
 const document_ = typeof window !== "undefined" ? window.document : null;      // el DOM; més avall `document` és la funció que fa el DOCX
 const REGISTRE = new Map();          // nom → { svg, png }
 function registra(nom, svg) {
-  if (!REGISTRE.has(nom)) REGISTRE.set(nom, { svg: EN_NODE ? Buffer.from(svg) : new TextEncoder().encode(svg), text: svg, png: null });
+  const abans = REGISTRE.get(nom);      // el mateix nom amb un altre dibuix (un gràfic d'una altra llavor): es substitueix
+  if (!abans || abans.text !== svg) REGISTRE.set(nom, { svg: EN_NODE ? Buffer.from(svg) : new TextEncoder().encode(svg), text: svg, png: null });
   return nom;
 }
 for (const [nom, svg] of Object.entries(ICONES)) registra(nom, svg);
@@ -341,6 +342,13 @@ let APARTATS_PENDENTS = [];
 const EXERCICIS = [];
 const anota = etiqueta => { APARTATS_PENDENTS.push(etiqueta.replace(/\W/g, "")); };
 
+/* La previsió de la pàgina web (comu/js/examen.js): cada peça apunta, en text pla, el que porta, i
+   exercici() ho penja del seu número. Una peça pròpia d'una unitat ho fa amb anotaPrevi("text"). */
+let PREVI_PENDENT = { context: "", blocs: [] };
+const PREVIS = [];
+const plana = c => ((c && typeof c === "object" ? c.text : c) || "").toString().replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim() || "…";
+const anotaPrevi = text => { PREVI_PENDENT.blocs.push({ text: plana(text) }); };
+
 /* ----------------------------------------------------------- l'alumnat -- */
 /* Les peces tornen funcions: el document es munta quan ja hi ha els PNG fets. */
 
@@ -418,6 +426,8 @@ function exercici(n, consigna, opcions, cos) {
   const { calc = false, mateixaPagina = false } = opcions || {};
   EXERCICIS.push({ n, apartats: APARTATS_PENDENTS });
   APARTATS_PENDENTS = [];
+  PREVIS.push({ n, consigna, ...PREVI_PENDENT });
+  PREVI_PENDENT = { context: "", blocs: [] };
   const inici = n === 1 ? [() => espai(AIRE.abansExercici1)]
               : mateixaPagina ? [() => espai(AIRE.mateixaPagina)] : [() => salt()];
   return [...inici, () => tasca(n, consigna, calc), () => espai(AIRE.sotaConsigna, { keepNext: true }), ...cos];
@@ -429,6 +439,7 @@ function exercici(n, consigna, opcions, cos) {
 const PAD = { top: tw(0.5 * REM), bottom: tw(0.5 * REM), left: tw(0.55 * REM), right: tw(0.55 * REM) };
 function taulaResposta(percents, capcalera, files) {
   files.forEach(f => anota(String(f[0])));
+  PREVI_PENDENT.blocs.push({ cap: capcalera.map(plana), files: files.map((fila, r) => fila.map(c => ({ text: plana(c), resolt: r === 0 }))) });
   return () => {
     const col = amples(percents);
     const cap = new TableRow({ cantSplit: true, tableHeader: true, children: capcalera.map((t, i) =>
@@ -457,6 +468,7 @@ function taulaResposta(percents, capcalera, files) {
    no té cap caixa que el separi dels altres (el docent la va deixar així). */
 function recta(etiqueta, enunciat, { marca = null, etiquetaMarca = "", de = 0, fins = 6, primer = false } = {}) {
   anota(etiqueta);
+  anotaPrevi(`${etiqueta} ${plana(enunciat)} (recta numèrica del ${de} al ${fins})`);
   const nom = registra(`recta_${de}_${fins}_${marca === null ? "buida" : marca.toFixed(6)}`,
                        svgRecta({ de, fins, marca, etiqueta: etiquetaMarca }));
   const alt = marca === null ? `Recta numèrica buida del ${de} al ${fins}`
@@ -473,6 +485,7 @@ function recta(etiqueta, enunciat, { marca = null, etiquetaMarca = "", de = 0, f
 const ENC = { etiqueta: 624, pastilla: Math.round(2.5 * CM), buit: tw(1 * REM) };
 function encercla(etiqueta, nombres, { triat = null, nota = null, seguir = true } = {}) {
   anota(etiqueta);
+  anotaPrevi(`${etiqueta} ${nombres.join(" · ")}`);
   return () => {
     const col = [ENC.etiqueta];
     const celes = [cela(par(run(etiqueta, { size: mig(MIDA.etiqueta) })), { w: ENC.etiqueta })];
@@ -497,6 +510,7 @@ function encercla(etiqueta, nombres, { triat = null, nota = null, seguir = true 
 /* Una situació: etiqueta, pictograma, frase curta i la xifra. */
 function situacio(etiqueta, icona, frase, valor, { resolt = false } = {}) {
   anota(etiqueta);
+  anotaPrevi(`${etiqueta} ${frase} — ${valor}`);
   return () => {
     const col = [570, 900, 0, 3220];
     col[2] = AMPLE - col[0] - col[1] - col[3];
@@ -516,6 +530,7 @@ function situacio(etiqueta, icona, frase, valor, { resolt = false } = {}) {
 
 /* Les tres opcions de marcar. La ja marcada porta la vora negra de 3 px. */
 function tria(opcions, { marcada = null, seguir = true } = {}) {
+  anotaPrevi("Opcions: " + opcions.join(" · "));
   return () => {
     const buit = tw(0.8 * REM);
     const w = Math.floor((AMPLE - 2 * buit) / 3);
@@ -547,6 +562,7 @@ function situacioAmbTria(etiqueta, icona, frase, valor, opcions, { marcada = nul
 }
 
 function context(text) {
+  PREVI_PENDENT.context = plana(text);
   return () => par(run(text, { size: mig(MIDA.context), color: G.gris2 }), { keepNext: true, spacing: { after: tw(0.5 * REM) } });
 }
 
@@ -730,7 +746,61 @@ async function fabrica({ unitat, alumnat, solucionari, materia = MATERIA, avis =
 }
 
 /* Un examen nou: s'esborra el que quedava dels exàmens anteriors (el navegador en fa molts, seguits). */
-function reinicia() { EXERCICIS.length = 0; APARTATS_PENDENTS = []; }
+function reinicia() { EXERCICIS.length = 0; APARTATS_PENDENTS = []; PREVIS.length = 0; PREVI_PENDENT = { context: "", blocs: [] }; }
+
+/* Un generador de nombres que només depèn de la llavor (xmur3 + mulberry32): la mateixa llavor, al
+   navegador o a Node, dona la mateixa seqüència. NO es pot canviar l'ordre de les crides d'una unitat
+   un cop fet servir: totes les llavors donarien un altre examen (comu/docs/EXAMENS-DOCX.md, §1b). */
+function rng(llavor) {
+  const s = String(llavor);
+  let h = 1779033703 ^ s.length;
+  for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+  h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h = (h ^ (h >>> 16)) >>> 0;
+  let a = h;
+  const next = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const r = {
+    int: (x, y) => x + Math.floor(next() * (y - x + 1)),
+    tria: llista => llista[Math.floor(next() * llista.length)],
+    mescla: llista => { const v = llista.slice(); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; },
+  };
+  r.mostra = (llista, n) => r.mescla(llista).slice(0, n);
+  return r;
+}
+
+/* L'avís del solucionari d'un examen amb llavor (res, si és l'original): quina llavor és i que les xifres
+   no les ha revisades cap persona. Va dins de sol.caixa([...]). */
+const avisLlavor = ll => (ll === null || ll === undefined ? [] : [
+  `*Llavor:* ${ll}. L'examen s'ha generat amb aquesta llavor: amb la mateixa llavor surt exactament el mateix examen, i amb una altra, el mateix tipus d'exercicis amb xifres diferents. Les xifres no són les de la fitxa: les ha triat el programa, que en comprova els invariants, i cap persona no les ha revisat. Llegeix aquest solucionari abans d'imprimir.`]);
+
+/* El que cada udN.js declara: com es fan les dades (fixes i amb llavor) i com es munta l'examen.
+     unitat({ unitat, modul, dadesFixes, dadesAleatories(r, llavor), construeix(D) → { alumnat, solucionari },
+              materia, avis, creador })
+   Torna { unitat, contingut(llavor) }. contingut() torna { llavor, dades, alumnat, solucionari, previsio }.
+   Sense llavor (null o buida), l'examen original. A Node, si el fitxer s'executa directament, fa els DOCX
+   (LLAVOR=1234 node udN.js); al navegador, es registra a window.ExamensUnitat[N]. */
+function unitat(def) {
+  const contingut = llavor => {
+    reinicia();
+    const sense = llavor === null || llavor === undefined || String(llavor).trim() === "";
+    const ll = sense ? null : String(llavor).trim();
+    const D = sense ? def.dadesFixes() : def.dadesAleatories(rng(ll), ll);
+    D.llavor = ll;
+    const c = def.construeix(D);
+    return { unitat: def.unitat, llavor: ll, dades: D, alumnat: c.alumnat, solucionari: c.solucionari, previsio: PREVIS.slice() };
+  };
+  const API = { unitat: def.unitat, contingut, opcions: { materia: def.materia, avis: def.avis, creador: def.creador } };
+  if (EN_NODE) {
+    def.modul.exports = API;
+    if (require.main === def.modul) {
+      const c = contingut(process.env.LLAVOR);
+      genera({ unitat: def.unitat, alumnat: c.alumnat, solucionari: c.solucionari, ...API.opcions })
+        .catch(e => { console.error(e.message); process.exit(1); });
+    }
+  } else {
+    (window.ExamensUnitat = window.ExamensUnitat || {})[def.unitat] = API;
+  }
+  return API;
+}
 
 /* ------------------------------------------------------------------ tot -- */
 /* Només a Node. genera({ unitat, alumnat, solucionari }) fa els dos DOCX a docx/ (o a la carpeta
@@ -753,10 +823,10 @@ async function genera(opcions) {
 
 const API = {
   // l'examen
-  genera, fabrica, reinicia, exercici, taulaResposta, recta, encercla, situacioAmbTria, situacio, tria, context,
+  genera, fabrica, reinicia, unitat, rng, anotaPrevi, plana, exercici, taulaResposta, recta, encercla, situacioAmbTria, situacio, tria, context,
   dada, ms, sol,
   // per fer peces noves (UD2: cadena de baules, barra de preu, tiquet…)
-  par, run, runManuscrit, runsDe, espai, salt, taula, cela, amples, imatge, registra, SVG, svgRecta,
+  par, run, runManuscrit, runsDe, espai, salt, taula, cela, amples, imatge, registra, avisLlavor, SVG, svgRecta,
   vora, quatre, CAP, SENSE, REIXA, G, MIDA, AIRE, AMPLE, CM, REM, tw, mig, anota,
   LLETRA, MANUSCRITA, MANUSCRITA_SIMBOLS, SENSE_CAVEAT,
   docx,

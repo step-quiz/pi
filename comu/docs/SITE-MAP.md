@@ -349,6 +349,8 @@ the answer key as .docx, one by one or together in a .zip. The same seed always 
 another seed gives the same kinds of exercises with other figures. An empty seed is the original exam,
 the one the teacher validated. Everything runs in the browser (no `fetch()`, no server; works from `file://`).
 
+- **Coverage:** UD1–UD7 of every course. The last unit (`4eso/u8/`) has no exam on purpose (teacher's decision). Charts (`4eso/generadors/examens/ud5.js` to `ud7.js`,
+  `1eso/generadors/examens/ud6.js`, `ud7.js`) are SVGs drawn in code from the seed.
 - **Data:** a unit says `examen: true` in `dades/unitats.js`. The unit page then shows the «Examen» card,
   and `mapa.py` requires `CURS/examen.html` and `CURS/generadors/examens/udN.js`.
 - **The page** is `comu/js/examen.js`. It loads, in order, `comu/vendor/docx-9.6.1.iife.js`,
@@ -361,11 +363,13 @@ the one the teacher validated. Everything runs in the browser (no `fetch()`, no 
   Both paths run the same checks (black and white, a) b) c) d), wording). Do not make the browser path
   different from the Node one: the Node output of the fixed exams is the reference (compare the
   `word/document.xml` of the old and the new engine; only `docProps/core.xml`, the date, may differ).
-- **A unit file** (model: `4eso/generadors/examens/ud3.js`): *data* (`dadesFixes()` is the validated exam;
+- **A unit file** (pattern `X.unitat({unitat, modul, dadesFixes, dadesAleatories(r), construeix})`, wrapped in an IIFE; model: `4eso/generadors/examens/ud3.js`): *data* (`dadesFixes()` is the validated exam;
   `dadesAleatories(seed)` draws figures with a seeded generator, and `cal()` checks the invariants: exact
   divisions, which format wins, a trap scale…), *exercises* (a list of plain objects that feeds both the
   DOCX and the on-screen preview), *answer key*. The answer key says the exam was drawn by the program and
   that nobody reviewed its figures. The unit files run in Node too: `LLAVOR=1234 node CURS/generadors/examens/ud3.js`.
+- **RNG order:** the calls to `r` in `dadesAleatories` must never be reordered after release (a seed would give another exam). New
+  questions go last. `registra(name, svg)` replaces an image registered with the same name and another drawing (a chart of another seed).
 - **Privacy:** the repository is public, so the page never carries a course or a diagnosis. The optional
   «Curs o grup» and «Adaptació» fields are written into the .docx only, and remembered in `localStorage`
   of that browser. Without them the exam is anonymous (as with `examens-privat.json` in Node).

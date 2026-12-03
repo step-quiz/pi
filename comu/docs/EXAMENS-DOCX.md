@@ -67,14 +67,16 @@ cal saber en fer exàmens:
 - El fitxer d'una unitat (`4eso/generadors/examens/ud3.js` n'és el model) té tres peces: les **dades**
   (`dadesFixes()` és l'examen validat; `dadesAleatories(llavor)` en treu xifres amb un generador que només
   depèn de la llavor), els **exercicis** (una llista d'objectes, que serveix per al DOCX i per a la
-  previsió de la pàgina) i el **solucionari**. Les unitats que encara tenen el format antic (`ud1.js`…) no surten
-  al web fins que se'n faci el mateix canvi, i continuen funcionant al Codespace tal com eren.
+  previsió de la pàgina) i el **solucionari**. Totes les unitats dels dos cursos (menys `4eso/u8/`) tenen aquest format, i surten
+  al web amb `examen: true`. Es construeixen amb `X.unitat({unitat, modul, dadesFixes, dadesAleatories, construeix})`.
 - Les xifres d'una llavor **no les ha revisades cap persona**. El programa en garanteix els invariants (a
   `cal()`): divisions exactes, preus en cèntims, quin format guanya, que hi hagi una escala més gran que 1 : 100…
   El solucionari ho diu amb «Llavor: …».
 - Una llavor, el mateix examen, sempre i a tot arreu: si es toca l'ordre de les crides al generador de nombres,
   totes les llavors canvien (i els exàmens ja imprimits ja no es poden refer). Afegir una pregunta nova, millor al final.
-- Sense llavor (`LLAVOR` buida), el DOCX de `ud3.js` és idèntic byte a byte (llevat de la data) al d'abans del web.
+- Els gràfics de `4eso/generadors/examens/ud5.js`–`ud7.js` i de `1eso/generadors/examens/ud6.js`–`ud7.js` es dibuixen amb codi a partir de la llavor (abans `4eso/generadors/examens/ud6.js` i `ud7.js`
+  llegien `4eso/fitxes/`, que ja no existeix). `registra(nom, svg)` substitueix un dibuix amb el mateix nom i un altre contingut.
+- Sense llavor (`LLAVOR` buida), el DOCX de cada unitat és idèntic byte a byte (llevat de la data) al d'abans del web (s'ha comprovat a les 14 unitats).
 
 ---
 
