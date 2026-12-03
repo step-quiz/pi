@@ -48,6 +48,7 @@ python3 1eso/eines/comprova.py
 python3 4eso/eines/comprova.py
 python3 comu/eines/mapa.py            # el mapa del lloc (també dins de cada comprova.py)
 python3 comu/eines/prova_portada.py   # tot el mapa, en un navegador (Playwright)
+python3 comu/eines/prova_examen.py    # el generador d'exàmens (llavor → DOCX), en un navegador (Playwright)
 ```
 
 Si alguna comprovació falla, el workflow dels ZIP no desa res.

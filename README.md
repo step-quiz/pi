@@ -103,6 +103,24 @@ Les set unitats ja tenen examen als dos cursos: `4eso/generadors/examens/ud1.js`
 `1eso/generadors/examens/ud1.js` a `ud7.js`. Els passos de sota serveixen per fer-ne un de nou
 o per tornar a fer un examen que ja existeix.
 
+### Generar un examen des del web: una llavor, un examen (24/11/2026)
+
+A la pàgina de la unitat hi ha la targeta **Examen** → «Genera un examen» (`4eso/examen.html?u=3`, de
+moment només la UD3). Cal escriure una **llavor** (un nombre o una paraula): la mateixa llavor dona
+sempre el mateix examen, i una altra llavor en dona un de diferent (mateixos tipus d'exercici, xifres
+diferents). La pàgina ensenya què porta l'examen i baixa els dos DOCX, l'examen i el solucionari, un per
+un o junts en un ZIP. Es fa al navegador: no hi ha servidor, i res no surt de l'ordinador. Els camps
+opcionals «Curs o grup» i «Adaptació» només es recorden en aquest navegador (no es pugen enlloc: el
+repositori és públic). «Examen original» (llavor buida) dona l'examen validat del 30/9/2026; amb llavor,
+les xifres les tria el programa (les divisions són exactes, a 6c guanya el format petit…) i **cap
+persona no les ha revisades**: cal llegir el solucionari abans d'imprimir.
+
+El motor és el mateix que al Codespace (`comu/examens/nucli.js`, que ara va als dos llocs); al
+navegador fa servir `docx` i `JSZip` de `comu/vendor/`. Una unitat nova hi surt amb el seu
+`4eso/generadors/examens/udN.js` (a l'estil del nou `ud3.js`: dades → exercicis → solucionari) i
+`examen: true` a `dades/unitats.js`. Al Codespace, `LLAVOR=1234 node 4eso/generadors/examens/ud3.js` fa el
+mateix examen que la pàgina amb la llavor 1234.
+
 ### Fer l'examen d'una unitat nova amb una IA
 
 És la manera recomanada: no cal instal·lar res.
@@ -185,6 +203,7 @@ python3 4eso/eines/prova_caixa.py      # les eines de 4eso/
 python3 comu/eines/prova_quadern.py    # el filtre dels quaderns d'activitats de tots els cursos
 python3 comu/eines/prova_veu.py        # la lectura en veu alta de les eines (la franja groga)
 python3 comu/eines/prova_portada.py    # tot el mapa, clicat en un navegador: portada, cursos, unitats, paper i eines
+python3 comu/eines/prova_examen.py     # el generador d'exàmens: llavors, DOCX, ZIP, original i curs
 python3 1eso/eines/auditoria.py        # contrast, dianes i lletra al paper
 python3 4eso/eines/auditoria.py
 ```

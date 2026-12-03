@@ -58,6 +58,26 @@ Les llibreries s'instal·len a `/tmp`, fora del repositori, perquè no hi entri 
 
 ---
 
+## 1b. Des del web: una llavor, un examen (24/11/2026)
+
+El mateix motor també va al navegador: `4eso/examen.html?u=3` (targeta «Examen» de la unitat). El docent escriu
+una llavor i la pàgina baixa els dos DOCX o un ZIP. Detalls tècnics a `comu/docs/SITE-MAP.md`, §12. El que
+cal saber en fer exàmens:
+
+- El fitxer d'una unitat (`4eso/generadors/examens/ud3.js` n'és el model) té tres peces: les **dades**
+  (`dadesFixes()` és l'examen validat; `dadesAleatories(llavor)` en treu xifres amb un generador que només
+  depèn de la llavor), els **exercicis** (una llista d'objectes, que serveix per al DOCX i per a la
+  previsió de la pàgina) i el **solucionari**. Les unitats que encara tenen el format antic (`ud1.js`…) no surten
+  al web fins que se'n faci el mateix canvi, i continuen funcionant al Codespace tal com eren.
+- Les xifres d'una llavor **no les ha revisades cap persona**. El programa en garanteix els invariants (a
+  `cal()`): divisions exactes, preus en cèntims, quin format guanya, que hi hagi una escala més gran que 1 : 100…
+  El solucionari ho diu amb «Llavor: …».
+- Una llavor, el mateix examen, sempre i a tot arreu: si es toca l'ordre de les crides al generador de nombres,
+  totes les llavors canvien (i els exàmens ja imprimits ja no es poden refer). Afegir una pregunta nova, millor al final.
+- Sense llavor (`LLAVOR` buida), el DOCX de `ud3.js` és idèntic byte a byte (llevat de la data) al d'abans del web.
+
+---
+
 ## 2. D'on surt el contingut
 
 - **Els ítems, de la fitxa de la unitat i del seu solucionari**, que estan validats.

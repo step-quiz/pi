@@ -44,6 +44,7 @@ so that the double click works. Every link is relative; the only absolute paths 
                                                     3 Repàs · 4 Eines · 5 Targetes (missing cards are
                                                     skipped, numbers close up); then «Abans de la
                                                     classe», a <details> folded on every load.
+                                                    A unit with `examen: true` has a sixth card, «Examen».
                                                     «Abans de la classe» is the grid's last item, as
                                                     wide as one card. Column 60rem; title 1.8rem; card
                                                     border 1.8px #8E929C, button border 1.15px; card
@@ -56,6 +57,7 @@ so that the double click works. Every link is relative; the only absolute paths 
 /CURS/uN/quadern           CURS/uN/quadern.html     workbook with filters (optional; «PDF alumnat»/«PDF solucionari» print from the browser)
 /CURS/targetes/NOM?u=N     CURS/targetes/NOM.html   reference card (may serve several units; ?u says which)
 /CURS/eines?u=N            CURS/eines.html          STUDENT tools of unit N — closed space
+/CURS/examen?u=N           CURS/examen.html         Exam generator of unit N (teacher): a seed gives an exam in DOCX (§12)
 /CURS/professorat          CURS/professorat.html    Teacher page: «Canviar les frases», «Llegir codis», notes
 /CURS/textos, /verifica    CURS/textos.html …       the two teacher helper pages
 /CURS/pdf/…                CURS/pdf/*.pdf           PDFs. Names never changed: see §6
@@ -146,6 +148,8 @@ paths of a unit live in its own folder `uN/`; a card is `targetes/NOM.html` + `p
 | `comu/js/paper.js` | Header of every paper page (§6). Loads `cursos.js`, `web.js` and `../dades/unitats.js` itself. |
 | `comu/js/alumne.js` | Closed header of the student tools; sets `PI.einesUnitat` from `?u=N`. Runs before `js/app.js`. |
 | `comu/eines/unitat.html` | The canonical unit page. Every `CURS/uN/index.html` is an exact copy. |
+| `comu/js/examen.js` | The exam generator page `CURS/examen.html?u=N` (§12). |
+| `comu/examens/nucli.js`, `comu/vendor/` | The DOCX engine (Node and browser) and the two libraries it needs in the browser (§12). |
 | `comu/eines/mapa.py` | The site-map check (§9). |
 
 ### Contract between HTML, CSS and JS
@@ -280,6 +284,7 @@ python3 1eso/eines/comprova.py          # each course: paper, tools, words, cont
 python3 4eso/eines/comprova.py
 python3 comu/eines/mapa.py              # the map of every course (also run inside each comprova.py)
 python3 comu/eines/prova_portada.py     # clicks the whole map in Chromium (Playwright)
+python3 comu/eines/prova_examen.py      # the exam generator: seeds, DOCX, ZIP (Chromium)
 python3 1eso/eines/prova_caixa.py       # the tools, end to end
 python3 4eso/eines/prova_caixa.py
 python3 comu/eines/prova_quadern.py     # the workbook filters, every course
@@ -336,3 +341,34 @@ GitHub runs both `comprova.py` on every push; the ZIP workflow refuses to save i
   Codespace (or a pull request).
 - **Hover only** is not enough on touch Chromebooks; **black backgrounds** for selected states are
   «too aggressive» for the teacher; **pill-shaped full-width buttons** look like «sausages».
+
+## 12. The exam generator — `CURS/examen.html?u=N` (24/11/2026)
+
+A teacher page. The teacher types a **seed** (a number or a word) and downloads the student's exam and
+the answer key as .docx, one by one or together in a .zip. The same seed always gives the same exam;
+another seed gives the same kinds of exercises with other figures. An empty seed is the original exam,
+the one the teacher validated. Everything runs in the browser (no `fetch()`, no server; works from `file://`).
+
+- **Data:** a unit says `examen: true` in `dades/unitats.js`. The unit page then shows the «Examen» card,
+  and `mapa.py` requires `CURS/examen.html` and `CURS/generadors/examens/udN.js`.
+- **The page** is `comu/js/examen.js`. It loads, in order, `comu/vendor/docx-9.6.1.iife.js`,
+  `comu/vendor/jszip-3.10.1.min.js` (copied from npm: no CDN, see `comu/vendor/LLICENCIES.md`),
+  `comu/examens/nucli.js` and `CURS/generadors/examens/udN.js`. The unit file registers itself in
+  `window.ExamensUnitat[N]` and offers `contingut(seed)` → `{alumnat, solucionari, previsio, …}`.
+- **The engine** `comu/examens/nucli.js` is one file for Node and the browser (`EN_NODE`). Node: `genera()`
+  (writes `CURS/docx/`), sharp for the PNG. Browser: `fabrica()` (returns the bytes of both .docx), a canvas
+  for the PNG. `reinicia()` clears the per-exam state: `contingut()` calls it, so exams can follow each other.
+  Both paths run the same checks (black and white, a) b) c) d), wording). Do not make the browser path
+  different from the Node one: the Node output of the fixed exams is the reference (compare the
+  `word/document.xml` of the old and the new engine; only `docProps/core.xml`, the date, may differ).
+- **A unit file** (model: `4eso/generadors/examens/ud3.js`): *data* (`dadesFixes()` is the validated exam;
+  `dadesAleatories(seed)` draws figures with a seeded generator, and `cal()` checks the invariants: exact
+  divisions, which format wins, a trap scale…), *exercises* (a list of plain objects that feeds both the
+  DOCX and the on-screen preview), *answer key*. The answer key says the exam was drawn by the program and
+  that nobody reviewed its figures. The unit files run in Node too: `LLAVOR=1234 node CURS/generadors/examens/ud3.js`.
+- **Privacy:** the repository is public, so the page never carries a course or a diagnosis. The optional
+  «Curs o grup» and «Adaptació» fields are written into the .docx only, and remembered in `localStorage`
+  of that browser. Without them the exam is anonymous (as with `examens-privat.json` in Node).
+- **Mistakes to avoid:** a top-level `const` in these scripts breaks the page (they are wrapped in a function:
+  keep it); `toLocaleString` gives different thousands separators per browser (`miler()` is used instead);
+  never call `contingut()` while an exam is being built (the page locks its inputs meanwhile).

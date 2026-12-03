@@ -17,11 +17,18 @@
 */
 "use strict";
 
-const fs = require("fs");
-const path = require("path");
-const docx = require("docx");
-const sharp = require("sharp");
-const JSZip = require(require.resolve("jszip", { paths: [path.dirname(require.resolve("docx"))] }));
+/* Dos entorns, un sol motor (24/11/2026). Al Codespace (Node) es llegeixen docx, sharp i jszip de
+   node_modules, i els DOCX s'escriuen en disc (genera). Al navegador (4eso/examen.html) no hi ha
+   ni fitxers ni sharp: docx i JSZip són els de comu/vendor/ (window.docx, window.JSZip), els PNG
+   es fan amb un canvas, i fabrica() torna els bytes dels dos DOCX perquè la pàgina els baixi.
+   El codi va dins d'una funció per no embrutar l'espai global del navegador. */
+(function () {
+const EN_NODE = typeof process !== "undefined" && !!(process.versions && process.versions.node) && typeof require === "function";
+const fs = EN_NODE ? require("fs") : null;
+const path = EN_NODE ? require("path") : null;
+const docx = EN_NODE ? require("docx") : window.docx;
+const sharp = EN_NODE ? require("sharp") : null;
+const JSZip = EN_NODE ? require(require.resolve("jszip", { paths: [path.dirname(require.resolve("docx"))] })) : window.JSZip;
 
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, Footer,
@@ -31,7 +38,7 @@ const {
 
 /* ARREL és la carpeta del curs de l'examen que s'executa: per a
    4eso/generadors/examens/ud1.js, és 4eso/. El nucli és a comu/ i serveix per a tots. */
-const ARREL = path.resolve(path.dirname(require.main ? require.main.filename : process.argv[1]), "..", "..");
+const ARREL = EN_NODE ? path.resolve(path.dirname(require.main ? require.main.filename : (process.argv[1] || "x/y/z")), "..", "..") : "";
 
 /* ---------------------------------------------------------- dades privades -- */
 /* Curs i adaptació: només a l'examen imprès, mai al repositori. */
@@ -167,26 +174,44 @@ function svgRecta({ de = 0, fins = 6, marca = null, etiqueta = "" } = {}) {
   return SVG("0 0 640 100", 640, 100, s);
 }
 
+const document_ = typeof window !== "undefined" ? window.document : null;      // el DOM; més avall `document` és la funció que fa el DOCX
 const REGISTRE = new Map();          // nom → { svg, png }
 function registra(nom, svg) {
-  if (!REGISTRE.has(nom)) REGISTRE.set(nom, { svg: Buffer.from(svg), png: null });
+  if (!REGISTRE.has(nom)) REGISTRE.set(nom, { svg: EN_NODE ? Buffer.from(svg) : new TextEncoder().encode(svg), text: svg, png: null });
   return nom;
 }
 for (const [nom, svg] of Object.entries(ICONES)) registra(nom, svg);
 registra("quadret", quadret(false));
 registra("quadretMarcat", quadret(true));
 
+/* El PNG d'un dibuix, amb fons transparent. Node: sharp. Navegador: un canvas. */
+async function rasteritza(im, amplePx, escala) {
+  if (EN_NODE) {
+    const png = await sharp(im.svg, { density: 72 * escala }).png().toBuffer();
+    const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    return { png, data, canals: info.channels };
+  }
+  const altPx = Number(im.text.match(/ height="([\d.]+)"/)[1]);
+  const img = new Image();
+  const carregada = new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error("no s'ha pogut dibuixar un dibuix")); });
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(im.text);
+  await carregada;
+  const cv = document_.createElement("canvas");
+  cv.width = Math.round(amplePx * escala); cv.height = Math.round(altPx * escala);
+  const cx = cv.getContext("2d");
+  cx.drawImage(img, 0, 0, cv.width, cv.height);
+  const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
+  return { png: new Uint8Array(await blob.arrayBuffer()), data: cx.getImageData(0, 0, cv.width, cv.height).data, canals: 4 };
+}
 async function preparaImatges() {
   for (const [nom, im] of REGISTRE) {
     if (im.png) continue;
-    const svg = im.svg.toString();
-    const amplePx = Number(svg.match(/ width="([\d.]+)"/)[1]);
+    const amplePx = Number(im.text.match(/ width="([\d.]+)"/)[1]);
     const escala = amplePx > 200 ? 2150 / amplePx : 8;              // ~300 ppp
     /* Amb fons transparent: sobre una cel·la grisa, un fons blanc es veuria com
        un quadrat (a Google Docs, que fa servir el PNG, passava). */
-    const png = await sharp(im.svg, { density: 72 * escala }).png().toBuffer();
-    const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    for (let i = 0; i < data.length; i += info.channels) {
+    const { png, data, canals } = await rasteritza(im, amplePx, escala);
+    for (let i = 0; i < data.length; i += canals) {
       if (data[i + 3] === 0) continue;
       if (Math.abs(data[i] - data[i + 1]) > 2 || Math.abs(data[i + 1] - data[i + 2]) > 2) {
         throw new Error(`el dibuix «${nom}» té píxels de color`);
@@ -651,8 +676,9 @@ function revisaText(text) {
   return trobats;
 }
 
-async function desa(doc, desti, { alumnat = false } = {}) {
-  const buf = await Packer.toBuffer(doc);
+/* Empaqueta un document: els retocs, les comprovacions i els bytes del DOCX. No toca el disc. */
+async function empaqueta(doc, nom, { alumnat = false } = {}) {
+  const buf = await Packer.toArrayBuffer(doc);
   const zip = await JSZip.loadAsync(buf);
   /* Retocs que docx-js no sap fer: la casella centrada amb el text (Word), i la
      taula de fonts dient que Caveat és manuscrita, per si l'ordinador no la té. */
@@ -666,14 +692,14 @@ async function desa(doc, desti, { alumnat = false } = {}) {
     `<w:font w:name="${MANUSCRITA}"><w:charset w:val="00"/><w:family w:val="script"/><w:pitch w:val="variable"/></w:font>` +
     `<w:font w:name="${MANUSCRITA_SIMBOLS}"><w:charset w:val="00"/><w:family w:val="modern"/><w:pitch w:val="fixed"/></w:font></w:fonts>`);
   zip.file("word/fontTable.xml", fonts);
-  const sortida = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+  const sortida = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
 
   const z2 = await JSZip.loadAsync(sortida);
   const parts = Object.keys(z2.files).filter(n => /^word\/.*\.xml$/.test(n));
   const xmls = await Promise.all(parts.map(n => z2.file(n).async("string")));
-  const svgs = [...REGISTRE.values()].map(i => i.svg.toString()).join("\n");
+  const svgs = [...REGISTRE.values()].map(i => i.text).join("\n");
   const colors = [...new Set([...xmls.flatMap(cromatics), ...cromatics(svgs)])];
-  if (colors.length) throw new Error(`${path.basename(desti)}: hi ha colors que no són grisos: ${colors.join(", ")}`);
+  if (colors.length) throw new Error(`${nom}: hi ha colors que no són grisos: ${colors.join(", ")}`);
 
   const avisos = [];
   if (alumnat) {
@@ -684,17 +710,13 @@ async function desa(doc, desti, { alumnat = false } = {}) {
       if (e.apartats.join() !== esperat.join()) avisos.push(`avís: l'exercici ${e.n} té ${e.apartats.join(", ") || "cap apartat"} (el model en porta a, b, c i d)`);
     }
   }
-  fs.mkdirSync(path.dirname(desti), { recursive: true });
-  fs.writeFileSync(desti, sortida);
-  return avisos;
+  return { bytes: sortida, avisos };
 }
 
-/* ------------------------------------------------------------------ tot -- */
-/* genera({ unitat, alumnat, solucionari }) fa els dos DOCX a docx/ (o a la carpeta
-   que es passi com a primer argument de la línia d'ordres). */
-async function genera({ unitat, alumnat, solucionari, materia = MATERIA, avis = null, creador = CREADOR }) {
-  const privat = llegeixPrivat();
-  const carpeta = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ARREL, "docx");
+/* Torna els dos DOCX com a bytes. La capçalera de la pàgina 1 porta `curs` (si n'hi ha), i
+   el solucionari, `adaptacio`: surten de privat, i sense privat, de la versió anònima. */
+async function fabrica({ unitat, alumnat, solucionari, materia = MATERIA, avis = null, creador = CREADOR, privat = {} }) {
+  privat = { ...PRIVAT_PER_DEFECTE, ...privat };
   await preparaImatges();
   const cap = [() => capcalera(unitat, privat.curs, materia), () => espai(1 * REM), () => nomData(),
                () => espai(1.3 * REM), () => avisInicial(avis)];
@@ -702,20 +724,36 @@ async function genera({ unitat, alumnat, solucionari, materia = MATERIA, avis = 
                           mida: 14, fills: aplana([...cap, ...alumnat, () => espai(1)]), peu: true });
   const docS = document({ titol: `Solucionari · Examen Unitat ${unitat}`, tema: `${materia} · Unitat ${unitat} · professorat`, creador,
                           mida: S, fills: aplana(solucionari(privat)), peu: false });
-  const a = path.join(carpeta, `examen-ud${unitat}-alumnat.docx`);
-  const s = path.join(carpeta, `examen-ud${unitat}-solucionari.docx`);
-  const avisos = await desa(docA, a, { alumnat: true });
-  await desa(docS, s);
+  const a = await empaqueta(docA, `examen-ud${unitat}-alumnat.docx`, { alumnat: true });
+  const s = await empaqueta(docS, `examen-ud${unitat}-solucionari.docx`);
+  return { alumnat: a.bytes, solucionari: s.bytes, avisos: a.avisos };
+}
+
+/* Un examen nou: s'esborra el que quedava dels exàmens anteriors (el navegador en fa molts, seguits). */
+function reinicia() { EXERCICIS.length = 0; APARTATS_PENDENTS = []; }
+
+/* ------------------------------------------------------------------ tot -- */
+/* Només a Node. genera({ unitat, alumnat, solucionari }) fa els dos DOCX a docx/ (o a la carpeta
+   que es passi com a primer argument de la línia d'ordres). */
+async function genera(opcions) {
+  const privat = llegeixPrivat();
+  const carpeta = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ARREL, "docx");
+  const r = await fabrica({ ...opcions, privat });
+  const a = path.join(carpeta, `examen-ud${opcions.unitat}-alumnat.docx`);
+  const s = path.join(carpeta, `examen-ud${opcions.unitat}-solucionari.docx`);
+  fs.mkdirSync(carpeta, { recursive: true });
+  fs.writeFileSync(a, r.alumnat);
+  fs.writeFileSync(s, r.solucionari);
   console.log(`Fets, en blanc i negre (dades privades: ${privat.fitxer ? path.relative(ARREL, privat.fitxer) : "cap, versió anònima"}):`);
   console.log("  " + path.relative(process.cwd(), a));
   console.log("  " + path.relative(process.cwd(), s));
-  if (avisos.length) { console.log("\nRevisa:"); avisos.forEach(x => console.log("  " + x)); }
-  if (avisos.some(x => x.startsWith("ERROR"))) process.exitCode = 1;
+  if (r.avisos.length) { console.log("\nRevisa:"); r.avisos.forEach(x => console.log("  " + x)); }
+  if (r.avisos.some(x => x.startsWith("ERROR"))) process.exitCode = 1;
 }
 
-module.exports = {
+const API = {
   // l'examen
-  genera, exercici, taulaResposta, recta, encercla, situacioAmbTria, situacio, tria, context,
+  genera, fabrica, reinicia, exercici, taulaResposta, recta, encercla, situacioAmbTria, situacio, tria, context,
   dada, ms, sol,
   // per fer peces noves (UD2: cadena de baules, barra de preu, tiquet…)
   par, run, runManuscrit, runsDe, espai, salt, taula, cela, amples, imatge, registra, SVG, svgRecta,
@@ -723,3 +761,6 @@ module.exports = {
   LLETRA, MANUSCRITA, MANUSCRITA_SIMBOLS, SENSE_CAVEAT,
   docx,
 };
+if (typeof module !== "undefined" && module.exports) module.exports = API;
+else window.ExamenNucli = API;
+})();
