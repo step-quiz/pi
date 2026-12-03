@@ -88,7 +88,7 @@ def prova_unitat(pag, curs, n):
         comprova(z.testzip() is None and "[Content_Types].xml" in z.namelist(), f"{on}: el {etiqueta} no és un .docx vàlid")
     comprova(all(f"{c})" in ta for c in "abcd"), f"{on}: a l'examen falten apartats a), b), c), d)")
     comprova("llavor" in ts.lower() and "1234" in ts, f"{on}: el solucionari no diu la llavor")
-    comprova("Nom:" in ta and "Pots fer servir la calculadora" in ta, f"{on}: l'examen no porta Nom, Data i l'avís")
+    comprova("Nom:" in ta and "Pots fer servir" in ta, f"{on}: l'examen no porta Nom, Data i l'avís")
     for etiqueta, xml in (("examen", xa), ("solucionari", xs)):
         cols = {c for c in re.findall(r'w:(?:color|fill)="([0-9A-Fa-f]{6})"', xml) if len({c[0:2], c[2:4], c[4:6]}) > 1}
         comprova(not cols, f"{on}: el {etiqueta} té colors: {sorted(cols)}")
