@@ -35,8 +35,7 @@
      llibre     unitat corresponent del llibre digital
      examen     true si la unitat té generador d'examen en DOCX: generadors/examens/udN.js, que
                 fa servir la pàgina examen.html?u=N (una llavor, un examen). Surt com a «Examen» a
-                la pàgina de la unitat. Totes les unitats de la UD1 a la UD7 (la UD8, mesura indirecta,
-                no en té: és una decisió, no una mancança)
+                la pàgina de la unitat. Totes les unitats (UD1 a UD8)
    ========================================================================== */
 
 window.UNITATS = [
@@ -119,7 +118,7 @@ window.UNITATS = [
     objectiu: "Mesurar una altura amb l'ombra d'un pal i una distància amb Pitàgores, i triar quin camí cal.",
     material: "una escombra i una cinta mètrica, al pati amb sol",
     trencada: "Ex. 4 · les ombres no es resten: l'arbre no fa 12 − 3 = 9 m més que el pal; l'ombra del pal hi cap 4 vegades, i l'alçada també",
-    moduls: ["doble"], tasques: [2, 0], llibre: "llibre · unitat 4"
+    moduls: ["doble"], tasques: [2, 0], llibre: "llibre · unitat 4", examen: true
   }
 ];
 

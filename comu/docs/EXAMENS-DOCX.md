@@ -16,7 +16,7 @@ comú, i cada curs hi posa el seu contingut.
 |---|---|
 | `comu/examens/nucli.js` | La maquinària comuna: pàgina, lletra, grisos, peces, dibuixos i comprovacions |
 | `4eso/generadors/examens/ud1.js` | El contingut de la UD1. És el model per a les altres unitats |
-| `4eso/generadors/examens/ud2.js` … `ud7.js` | Les altres sis unitats (30/9/2026; els apartats «nou», revisats el mateix dia). Les gràfiques de la UD5 es dibuixen amb la mateixa funció que `gen_grafics.py`; les de la UD6 i l'arbre de la UD7 es llegeixen dels marcadors de la fitxa |
+| `4eso/generadors/examens/ud2.js` … `ud8.js` | Les altres set unitats (la UD8, el 3/12/2026) (30/9/2026; els apartats «nou», revisats el mateix dia). Les gràfiques de la UD5 es dibuixen amb la mateixa funció que `gen_grafics.py`; les de la UD6 i l'arbre de la UD7 es llegeixen dels marcadors de la fitxa |
 | `4eso/generadors/examens-privat.json` | El curs i l'adaptació. **No es puja mai**: el `.gitignore` ja el deixa fora |
 | `4eso/docx/` | On surten els dos DOCX. Tampoc es puja, perquè porten les dades privades |
 
@@ -67,7 +67,7 @@ cal saber en fer exàmens:
 - El fitxer d'una unitat (`4eso/generadors/examens/ud3.js` n'és el model) té tres peces: les **dades**
   (`dadesFixes()` és l'examen validat; `dadesAleatories(llavor)` en treu xifres amb un generador que només
   depèn de la llavor), els **exercicis** (una llista d'objectes, que serveix per al DOCX i per a la
-  previsió de la pàgina) i el **solucionari**. Totes les unitats dels dos cursos (menys `4eso/u8/`) tenen aquest format, i surten
+  previsió de la pàgina) i el **solucionari**. Totes les unitats dels dos cursos tenen aquest format, i surten
   al web amb `examen: true`. Es construeixen amb `X.unitat({unitat, modul, dadesFixes, dadesAleatories, construeix})`.
 - Les xifres d'una llavor **no les ha revisades cap persona**. El programa en garanteix els invariants (a
   `cal()`): divisions exactes, preus en cèntims, quin format guanya, que hi hagi una escala més gran que 1 : 100…
