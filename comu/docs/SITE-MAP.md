@@ -349,7 +349,7 @@ the answer key as .docx, one by one or together in a .zip. The same seed always 
 another seed gives the same kinds of exercises with other figures. An empty seed is the original exam,
 the one the teacher validated. Everything runs in the browser (no `fetch()`, no server; works from `file://`).
 
-- **Coverage:** UD1–UD7 of every course. The last unit (`4eso/u8/`) has no exam on purpose (teacher's decision). Charts (`4eso/generadors/examens/ud5.js` to `ud7.js`,
+- **Coverage:** every unit of every course (the last unit of the second course was added on 3/12/2026). Charts (`4eso/generadors/examens/ud5.js` to `ud7.js`,
   `1eso/generadors/examens/ud6.js`, `ud7.js`) are SVGs drawn in code from the seed.
 - **Data:** a unit says `examen: true` in `dades/unitats.js`. The unit page then shows the «Examen» card,
   and `mapa.py` requires `CURS/examen.html` and `CURS/generadors/examens/udN.js`.

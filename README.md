@@ -99,14 +99,14 @@ en un document a part:
 | `comu/docs/EXAMENS-DOCX.md` | Les regles: com ha de ser l'examen i per què, i el procediment pas a pas |
 | `4eso/generadors/examens-privat.json` | El curs i l'adaptació que surten a l'examen imprès. Només a l'ordinador de qui genera l'examen: no es puja mai |
 
-Les set unitats ja tenen examen als dos cursos: `4eso/generadors/examens/ud1.js` a `ud7.js` i
-`1eso/generadors/examens/ud1.js` a `ud7.js`. Els passos de sota serveixen per fer-ne un de nou
+Totes les unitats tenen examen als dos cursos: `4eso/generadors/examens/ud1.js` a `ud8.js` i
+`1eso/generadors/examens/ud1.js` a `ud7.js` (aquest curs només té set unitats). Els passos de sota serveixen per fer-ne un de nou
 o per tornar a fer un examen que ja existeix.
 
 ### Generar un examen des del web: una llavor, un examen (24/11/2026)
 
 A la pàgina de cada unitat hi ha la targeta **Examen** → «Genera un examen» (`4eso/examen.html?u=3`,
-`1eso/examen.html?u=5`…; les UD1 a UD7 dels dos cursos. La UD8 (`4eso/u8/`) no en té, per decisió del docent). Cal escriure una **llavor** (un nombre o una paraula): la mateixa llavor dona
+`1eso/examen.html?u=5`…; totes les unitats dels dos cursos.). Cal escriure una **llavor** (un nombre o una paraula): la mateixa llavor dona
 sempre el mateix examen, i una altra llavor en dona un de diferent (mateixos tipus d'exercici, xifres
 diferents). La pàgina ensenya què porta l'examen i baixa els dos DOCX, l'examen i el solucionari, un per
 un o junts en un ZIP. Es fa al navegador: no hi ha servidor, i res no surt de l'ordinador. Els camps

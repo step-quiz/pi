@@ -252,7 +252,7 @@ de la UD4, la recta de la UD1 i la doble recta de les ombres de la UD8) són a `
 
 ## Els exàmens
 
-Hi ha un examen en DOCX per unitat, de la UD1 a la UD7: el contingut és a
+Hi ha un examen en DOCX per unitat, de la UD1 a la UD8: el contingut és a
 `generadors/examens/udN.js` i la maquinària i les regles, a `../comu/examens/nucli.js` i
 `../comu/docs/EXAMENS-DOCX.md`. Des de l'arrel del repositori:
 
