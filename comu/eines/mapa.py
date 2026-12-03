@@ -16,6 +16,8 @@ What it checks, for one course folder (1eso/, 4eso/…):
   · every paper page (uN/*.html except index.html, and targetes/*.html) has exactly one screen
     bar right after <body>, «<nav class="navega no-imprimir" …>…</nav>», with the shared
     stylesheet and paper.js INSIDE it (the PDF fingerprint strips exactly that element);
+  · the exam generator: every unit with `examen: true` in the data needs CURS/examen.html (loading
+    ../comu/js/examen.js) and CURS/generadors/examens/udN.js;
   · nothing still points at the pages removed on 6/11/2026 (unitat.html, caixa-eines.html,
     fitxes/, quadern/udN.html, comu/js/torna.js) or at an absolute path.
 """
@@ -112,6 +114,20 @@ def comprova_curs(curs):
     for f in glob.glob(ruta("targetes", "*.html")):
         if os.path.basename(f)[:-5] not in targetes:
             falles.append(f"{curs}/targetes/{os.path.basename(f)}: no surt a dades/unitats.js")
+
+    # El generador d'exàmens (examen.html?u=N): cada unitat amb `examen: true` té el seu generador
+    amb_examen = [int(re.search(r'\bnum:\s*(\d+)', bloc)[1]) for bloc in re.findall(r'^  \{\n?(.*?)^  \},?$', dades, re.S | re.M)
+                  if re.search(r'\bexamen:\s*true', bloc)]
+    if amb_examen:
+        if not os.path.exists(ruta("examen.html")):
+            falles.append(f"{curs}/examen.html: no hi és (hi ha unitats amb `examen: true`)")
+        else:
+            t = llegeix(ruta("examen.html"))
+            if '<script src="../comu/js/examen.js"></script>' not in t or '../comu/css/web.css' not in t:
+                falles.append(f"{curs}/examen.html: ha de carregar ../comu/css/web.css i ../comu/js/examen.js")
+        for n in amb_examen:
+            if not os.path.exists(ruta("generadors", "examens", f"ud{n}.js")):
+                falles.append(f"{curs}/dades/unitats.js: la unitat {n} diu `examen: true` i no hi ha generadors/examens/ud{n}.js")
 
     # La barra de pantalla de cada pàgina de paper
     paper = [f for f in glob.glob(ruta("u*", "*.html")) if os.path.basename(f) != "index.html"] \

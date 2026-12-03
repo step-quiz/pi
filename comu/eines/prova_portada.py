@@ -109,7 +109,17 @@ def main():
                          or "Quadern d'activitats no disponible" in quadern.inner_text()), f"{on}: la targeta del quadern no és bona")
                 obre = [a.evaluate("e => e.href") for a in pag.query_selector_all("a.w-principal")]
                 eines = [h for h in obre if "/eines.html" in h]
-                obre = [h for h in obre if "/eines.html" not in h]
+                examen = [h for h in obre if "/examen.html" in h]
+                obre = [h for h in obre if "/eines.html" not in h and "/examen.html" not in h]
+                if examen:      # the exam generator: a page of its own (comu/eines/prova_examen.py tests it)
+                    comprova(len(examen) == 1 and examen[0].endswith(f"examen.html?u={n}"), f"{on}: «Genera un examen» porta a {examen}")
+                    pag.goto(examen[0])
+                    pag.wait_for_selector("#w-ex-previ .w-ex-ex", timeout=20000)
+                    c = cami(pag)
+                    comprova([t for t, _ in c] == ["Inici", nom, f"Unitat {n}", "Examen"] and fitxer(c[2][1]) == fitxer(unitat),
+                             f"{on}: l'examen no torna a la unitat {n} ({[t for t, _ in c]})")
+                    pag.goto(unitat)
+                    pag.wait_for_selector(".w-carta")
                 comprova(len(eines) == 1 and eines[0].endswith(f"eines.html?u={n}"), f"{on}: «Obre les eines» porta a {eines}")
                 comprova(pag.query_selector("[data-w-copia]") is not None, f"{on}: falta «Copia l'enllaç»")
 

@@ -21,6 +21,10 @@
   Cache-Control: no-cache
 /4eso/dades/*
   Cache-Control: no-cache
+/comu/examens/*
+  Cache-Control: no-cache
+/4eso/generadors/examens/*
+  Cache-Control: no-cache
 /4eso/targetes/*
   Cache-Control: public, max-age=3600
 /1eso/css/*
@@ -28,6 +32,8 @@
 /1eso/js/*
   Cache-Control: no-cache
 /1eso/dades/*
+  Cache-Control: no-cache
+/1eso/generadors/examens/*
   Cache-Control: no-cache
 /1eso/targetes/*
   Cache-Control: public, max-age=3600

@@ -13,6 +13,8 @@
                    3 Repàs, each one with Obre, PDF alumnat, PDF solucionari ·
                    4 Eines: «Obre les eines» and «Copia l'enllaç» (CURS/eines.html?u=N) ·
                    5 Targetes: the reference cards of the unit, with their PDF.
+                   6 Examen: «Genera un examen» (CURS/examen.html?u=N), only when the unit data say
+                   `examen: true`: a seed gives an exam in DOCX (comu/examens/nucli.js).
                    A missing card (no Repàs, no tools, no card) is skipped and the numbers close up.
      Abans de la classe   a <details>, always folded when the page opens: material,
                    objective or core idea, broken rule
@@ -96,6 +98,14 @@
       "</div>").join("") + "</section>";
   }
 
+  /* The exam generator (CURS/examen.html?u=N). Only the units whose data say `examen: true`. */
+  function cartaExamen(u) {
+    if (!u.examen) return "";
+    return '<section class="w-carta w-mat">' + cap("examen", 0, "Examen") + '<div class="w-accions">' +
+      PI.boto({ rol: "mat", href: "../examen.html?u=" + u.num, text: "Genera un examen", icona: "examen", principal: true }) +
+      "</div></section>";
+  }
+
   /* «una cinta mètrica» (the data are written to go inside a sentence) → «Una cinta mètrica.» */
   const frase = t => { t = String(t).trim(); t = t.charAt(0).toUpperCase() + t.slice(1); return /[.!?»]$/.test(t) ? t : t + "."; };
 
@@ -121,7 +131,7 @@
     document.title = "Unitat " + u.num + " · " + u.titol;
     web.classList.add("w-u");   // the narrower column and the unit look, in web.css
     pas = 0;
-    const cartes = cartaFitxes(u) + cartaQuadern(u) + cartaRepas(u) + cartaEines(u) + cartaTargetes(u);
+    const cartes = cartaFitxes(u) + cartaQuadern(u) + cartaRepas(u) + cartaEines(u) + cartaTargetes(u) + cartaExamen(u);
     web.innerHTML =
       PI.capcalera([["Inici", "../../index.html"], [curs.nom, "../index.html"], ["Unitat " + u.num, ""]], { professorat: "../professorat.html" }) +
       '<h1 class="w-titol">Unitat ' + u.num + " · " + PI.esc(u.titol) + '</h1><div class="w-cartes">' + cartes + abans(u) + "</div>";

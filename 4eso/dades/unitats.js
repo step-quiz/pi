@@ -33,6 +33,9 @@
                 no hi ha pestanyes. Des del 6/11/2026 (menys llocs on clicar), la Calculadora (0)
                 només hi és a les unitats on la fitxa la fa servir, i Com ho dic (7), enlloc
      llibre     unitat corresponent del llibre digital
+     examen     true si la unitat té generador d'examen en DOCX: generadors/examens/udN.js, que
+                fa servir la pàgina examen.html?u=N (una llavor, un examen). Surt com a «Examen» a
+                la pàgina de la unitat. Només la UD3 (de moment)
    ========================================================================== */
 
 window.UNITATS = [
@@ -64,7 +67,7 @@ window.UNITATS = [
     objectiu: "Resoldre la directa amb quant val 1 i amb la proporció en creu, fer la inversa a ull i llegir una escala.",
     material: "un pack de 6 iogurts i monedes de joguina",
     trencada: "Ex. 2c · guanya l'ampolla petita, no la garrafa",
-    moduls: ["doble", "escala"], tasques: [2, 4, 0], llibre: "llibre · unitat 3"
+    moduls: ["doble", "escala"], tasques: [2, 4, 0], llibre: "llibre · unitat 3", examen: true
   },
   {
     num: 4, titol: "Equacions de 2n grau", fitxes: [{ fitxa: "u4/fitxa.html", titol: "Quin número ho fa funcionar?" }],

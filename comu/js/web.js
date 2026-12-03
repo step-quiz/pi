@@ -49,6 +49,7 @@
     docent:  '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
     pdf:     '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     sol:     '<path d="M6 3h8l4 4v14H6z"/><path d="M9 13l2 2 4-4"/>',
+    examen:  '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 11l1.5 1.5L13 10M9 17h6"/>',
     impr:    '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
     enllac:  '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     text:    '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',

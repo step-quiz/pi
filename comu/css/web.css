@@ -23,6 +23,7 @@
 
 :root {
   --w-fons: #F2F2F5;
+  --w-desactivat: #F4F4F6;   /* a button that cannot be used now */
   --w-superficie: #FFFFFF;
   --w-tinta: #16181D;
   --w-gris: #585D68;
@@ -242,6 +243,32 @@ nav.navega a.w-b.w-prof:hover, nav.navega a.w-b.w-prof:focus-visible { backgroun
 .w-separa { width: 1px; align-self: stretch; background: var(--w-linia); margin: 0 .4rem }
 
 @media (prefers-reduced-motion: reduce) { .w-pagina * { transition: none !important } }
+
+/* ------------------------------------------- the exam generator (examen.html) -- */
+/* Teacher page, built by comu/js/examen.js. Only variables for colour, like the rest of the file. */
+.w-examen .w-ex-cartes { display: grid; gap: .9rem; margin-bottom: 1rem }
+.w-examen .w-carta { display: grid; gap: .8rem; align-content: start }
+.w-examen .w-ex-fila { display: flex; flex-wrap: wrap; align-items: center; gap: .54rem }
+.w-examen .w-ex-fila label, .w-examen .w-ex-camps label { color: var(--w-gris) }
+.w-examen input[type="text"] { font: inherit; color: inherit; min-height: 48px; min-width: 0; padding: 0 .8rem;
+  background: var(--w-superficie); border: 1px solid var(--w-linia); border-radius: 10px }
+.w-examen #w-ex-llavor { width: 12rem }
+.w-examen input[type="text"]:focus-visible { outline: none; border-color: #000; box-shadow: inset 0 0 0 1px #000 }
+.w-examen .w-ex-camps { display: grid; grid-template-columns: max-content minmax(0, 24rem); gap: .6rem 1rem; align-items: center }
+.w-examen .w-carta .w-accions { display: flex }
+.w-examen .w-carta .w-accions .w-b { width: auto }
+.w-examen .w-b:disabled { color: var(--w-gris); background: var(--w-desactivat); border-style: dashed; cursor: default }
+.w-examen .w-ex-estat { min-height: 1.5em; color: var(--w-gris) }
+.w-examen .w-ex-estat.w-ex-error { color: var(--w-tinta); font-weight: 600 }
+.w-examen .w-ex-ex { background: var(--w-superficie); border: 1px solid var(--w-linia); border-radius: var(--w-r);
+  padding: .9rem 1rem; margin-bottom: .7rem; display: grid; gap: .5rem }
+.w-examen .w-ex-ex h3 { font-size: 1.05rem; font-weight: 600; display: flex; gap: .55rem; align-items: baseline }
+.w-examen .w-ex-ex .w-pas { color: var(--w-gris) }
+.w-examen .w-ex-taula { overflow-x: auto }
+.w-examen table { border-collapse: collapse; font-size: .95rem; min-width: 100% }
+.w-examen th, .w-examen td { border: 1px solid var(--w-linia); padding: .3rem .6rem; text-align: left; font-weight: 400 }
+.w-examen th { background: var(--w-fons); color: var(--w-gris); font-size: .85rem }
+.w-examen tr.w-ex-resolt td { background: var(--w-fons); color: var(--w-gris) }
 
 /* Lloc reservat per a la barra de desplaçament (6/11/2026): sense això, en passar d'una
    pestanya llarga a una de curta la barra desapareix i tota la pàgina es mou uns 12 px. */
